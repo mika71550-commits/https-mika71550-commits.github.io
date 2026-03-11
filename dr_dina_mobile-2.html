@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>Dr. Dina Hassanin — Design Proposals</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,900&family=Montserrat:wght@200;300;400;500;600&family=Dancing+Script:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rose: #C4717A;
+  --rose-dark: #8B3D45;
+  --rose-light: #E8A0A8;
+  --rose-pale: #F2D6D9;
+  --cream: #F5EDE8;
+  --gold: #C9A84C;
+  --black: #080808;
+  --bg: #0a0a0a;
+
+  /* Dynamic slide size — set by JS */
+  --slide-w: 100vw;
+  --slide-h: 100vw;   /* square default; overridden per proposal */
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  font-family: 'Montserrat', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Page header ── */
+.page-header {
+  text-align: center;
+  padding: 40px 20px 32px;
+}
+.page-eyebrow {
+  font-size: 9px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: rgba(196,113,122,0.5);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.page-eyebrow::before, .page-eyebrow::after {
+  content: '';
+  flex: 1;
+  max-width: 40px;
+  height: 1px;
+  background: rgba(196,113,122,0.25);
+}
+.page-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(22px, 6vw, 30px);
+  font-weight: 700;
+  color: rgba(255,255,255,0.88);
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.page-title em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--rose);
+}
+.page-sub {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.18);
+  text-transform: uppercase;
+}
+
+/* ── Proposals container ── */
+.proposals {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+  padding-bottom: 60px;
+}
+
+.proposal-block {
+  width: 100%;
+}
+
+.proposal-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  margin-bottom: 18px;
+}
+.proposal-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(196,113,122,0.1);
+  letter-spacing: -2px;
+  flex-shrink: 0;
+}
+.proposal-info { display: flex; flex-direction: column; gap: 3px; }
+.proposal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.7);
+}
+.proposal-desc {
+  font-size: 8px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(196,113,122,0.45);
+}
+.proposal-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, transparent 20px, rgba(196,113,122,0.12), transparent calc(100% - 20px));
+  margin-bottom: 20px;
+}
+
+/* ── Variant Switcher ── */
+.switcher {
+  display: flex;
+  gap: 8px;
+  padding: 0 20px 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x mandatory;
+}
+.switcher::-webkit-scrollbar { display: none; }
+
+.sw-btn {
+  flex-shrink: 0;
+  padding: 9px 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(196,113,122,0.2);
+  background: rgba(196,113,122,0.05);
+  color: rgba(255,255,255,0.3);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.sw-btn.active, .sw-btn:active {
+  background: var(--rose-dark);
+  border-color: var(--rose-dark);
+  color: #fff;
+  transform: scale(1.04);
+}
+
+/* ── CAROUSEL SYSTEM ── */
+.carousel-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.carousel-track-outer {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  /* Touch scroll passthrough */
+  touch-action: pan-y;
+}
+
+.carousel-track {
+  display: flex;
+  will-change: transform;
+  /* JS handles transform */
+}
+
+/* ── Slide counter ── */
+.slide-counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  margin-bottom: 10px;
+}
+.slide-counter-text {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.18);
+}
+.slide-counter-text span { color: rgba(255,255,255,0.5); }
+
+/* ── Dots ── */
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 0 20px;
+}
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dot.active {
+  background: var(--rose);
+  width: 22px;
+  border-radius: 3px;
+}
+
+/* ── Nav arrows (desktop only) ── */
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(196,113,122,0.3);
+  background: rgba(8,8,8,0.8);
+  backdrop-filter: blur(10px);
+  color: rgba(255,255,255,0.6);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  z-index: 100;
+  transition: all 0.25s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.nav-btn:hover { background: var(--rose-dark); border-color: var(--rose-dark); color: #fff; }
+.nav-btn.hidden { opacity: 0; pointer-events: none; }
+.nav-prev { left: 8px; }
+.nav-next { right: 8px; }
+
+@media (min-width: 600px) {
+  .nav-prev { left: -20px; }
+  .nav-next { right: -20px; }
+  .carousel-container { padding: 0 24px; }
+}
+
+/* ══════════════════════════════════════
+   SLIDE BASE — responsive sizing
+══════════════════════════════════════ */
+.slide {
+  flex-shrink: 0;
+  width: 100vw;
+  position: relative;
+  overflow: hidden;
+  background: var(--black);
+}
+
+/* Proposal 1: portrait 4:5 */
+.p1-slide {
+  /* 4:5 aspect */
+  height: calc(100vw * 1.25);
+  max-width: 540px;
+  max-height: 675px;
+}
+
+/* Proposal 2: square 1:1 */
+.p2-slide {
+  height: 100vw;
+  max-width: 540px;
+  max-height: 540px;
+}
+
+@media (min-width: 540px) {
+  .slide {
+    width: 540px;
+  }
+  .carousel-track-outer {
+    /* center on desktop */
+    display: flex;
+    justify-content: center;
+  }
+  .p1-slide { height: 675px; }
+  .p2-slide { height: 540px; }
+}
+
+/* Shared slide atoms */
+.noise-overlay {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 50;
+}
+
+.bg-glow {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 25%, rgba(139,61,69,0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 75% 65%, rgba(196,113,122,0.10) 0%, transparent 45%);
+  pointer-events: none;
+}
+
+.plastic-sheen {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(255,255,255,0.04) 0%, transparent 40%),
+    radial-gradient(ellipse at 80% 80%, rgba(255,255,255,0.02) 0%, transparent 35%);
+  pointer-events: none;
+  z-index: 49;
+}
+
+/* Gold corners */
+.gc { position: absolute; width: 24px; height: 24px; z-index: 35; }
+.gc-tl { top: 12px; left: 12px; border-top: 1px solid rgba(201,168,76,0.22); border-left: 1px solid rgba(201,168,76,0.22); }
+.gc-tr { top: 12px; right: 12px; border-top: 1px solid rgba(201,168,76,0.22); border-right: 1px solid rgba(201,168,76,0.22); }
+.gc-bl { bottom: 12px; left: 12px; border-bottom: 1px solid rgba(201,168,76,0.22); border-left: 1px solid rgba(201,168,76,0.22); }
+.gc-br { bottom: 12px; right: 12px; border-bottom: 1px solid rgba(201,168,76,0.22); border-right: 1px solid rgba(201,168,76,0.22); }
+
+/* Swipe hint */
+.swipe-hint {
+  position: absolute;
+  bottom: 16px;
+  right: 18px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 8px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.swipe-hint svg { animation: nudge 2s ease-in-out infinite; }
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+/* ══════════════════════════════════════
+   PROPOSAL 1 — THE POLAROID
+══════════════════════════════════════ */
+
+/* Header */
+.p1-hdr {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: clamp(14px, 3vw, 22px) clamp(16px, 4vw, 28px) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 30;
+}
+.p1-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(12px, 2.5vw, 15px);
+  font-weight: 700;
+  color: #fff;
+}
+.p1-logo em { font-style: italic; font-weight: 300; color: var(--rose-light); }
+.p1-hdr-right { text-align: right; }
+.p1-tag {
+  font-size: clamp(6px, 1.3vw, 7px);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+.p1-handle {
+  font-size: clamp(7px, 1.4vw, 8px);
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.18);
+  margin-top: 1px;
+}
+
+/* Polaroid cards */
+.polaroid {
+  position: absolute;
+  background: #f2ede8;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.7), 0 2px 6px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.8);
+  z-index: 20;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+}
+.polaroid:hover {
+  box-shadow: 0 12px 40px rgba(0,0,0,0.85), 0 4px 10px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.8);
+  z-index: 23;
+}
+.polaroid-photo {
+  position: relative;
+  overflow: hidden;
+}
+.polaroid-photo img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.5s, filter 0.5s;
+}
+.polaroid-strip {
+  background: #f2ede8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.polaroid-word {
+  font-family: 'Dancing Script', cursive;
+  color: var(--black);
+  font-weight: 700;
+  line-height: 1;
+}
+.tape {
+  position: absolute;
+  background: rgba(245,237,232,0.55);
+  border: 1px solid rgba(255,255,255,0.3);
+  backdrop-filter: blur(2px);
+  z-index: 25;
+}
+.tape::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.15) 3px, rgba(255,255,255,0.15) 4px);
+}
+
+/* Sizing uses % of slide width for true responsiveness */
+.polaroid-before {
+  width: 42.5%;
+  top: 12.5%;
+  left: 4%;
+  transform: rotate(-4deg);
+}
+.polaroid-before .polaroid-photo { height: 0; padding-bottom: 86%; }
+.polaroid-before .polaroid-photo img { position: absolute; inset: 0; filter: saturate(0.6) brightness(0.75); }
+.polaroid-before .polaroid-photo::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(8,8,8,0.25) 0%, transparent 60%);
+}
+.polaroid-before .polaroid-strip { height: 52px; }
+.polaroid-before .polaroid-word { font-size: clamp(20px, 5vw, 30px); color: #1a1a1a; }
+
+.tape-before { width: 60px; height: 20px; top: -10px; left: 50%; transform: translateX(-50%) rotate(-2deg); }
+
+.polaroid-after {
+  width: 46%;
+  top: 32%;
+  right: 3%;
+  transform: rotate(3.5deg);
+  z-index: 22;
+}
+.polaroid-after .polaroid-photo { height: 0; padding-bottom: 92%; }
+.polaroid-after .polaroid-photo img { position: absolute; inset: 0; filter: saturate(0.75) brightness(0.7); }
+.polaroid-after .polaroid-photo::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(315deg, rgba(139,61,69,0.3) 0%, transparent 55%);
+}
+.polaroid-after .polaroid-strip { height: 56px; }
+.polaroid-after .polaroid-word { font-size: clamp(22px, 5.5vw, 32px); color: var(--rose-dark); }
+
+.tape-after { width: 60px; height: 20px; top: -10px; left: 50%; transform: translateX(-50%) rotate(2deg); }
+
+/* Annotations */
+.annotation { position: absolute; z-index: 28; }
+.ann-text {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(9px, 2vw, 11px);
+  font-weight: 300;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.7;
+}
+.ann-text strong { font-weight: 500; color: rgba(255,255,255,0.8); }
+.ann-before { top: 16%; right: 5%; text-align: right; max-width: 30%; }
+.ann-after { top: 72%; left: 4%; max-width: 32%; }
+
+/* Bottom big text */
+.big-text-wrap {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  z-index: 30;
+  overflow: hidden;
+}
+.big-text-bg {
+  background: linear-gradient(to top, rgba(8,8,8,1) 0%, rgba(8,8,8,0.97) 60%, rgba(8,8,8,0.5) 85%, transparent 100%);
+  padding: clamp(35px, 8vw, 50px) clamp(16px, 4vw, 28px) clamp(18px, 4vw, 28px);
+}
+.big-eyebrow {
+  font-size: clamp(6px, 1.3vw, 7px);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.big-eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--rose); }
+.big-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 11vw, 64px);
+  font-weight: 900;
+  line-height: 0.92;
+  color: var(--cream);
+  letter-spacing: -2px;
+  text-transform: uppercase;
+}
+.big-title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--rose);
+  display: block;
+  font-size: 0.55em;
+  letter-spacing: 2px;
+  text-transform: none;
+  margin-bottom: 2px;
+}
+.big-stats {
+  display: flex;
+  gap: clamp(12px, 3vw, 20px);
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(196,113,122,0.15);
+}
+.bs-item { display: flex; flex-direction: column; gap: 2px; }
+.bs-num {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(15px, 4vw, 20px);
+  font-weight: 900;
+  color: var(--rose);
+  line-height: 1;
+}
+.bs-lbl {
+  font-size: clamp(6px, 1.3vw, 7px);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.22);
+}
+.bs-divider { width: 1px; background: rgba(255,255,255,0.06); align-self: stretch; }
+
+/* Slide 2 & 3 — full image */
+.slide-full-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  position: absolute; inset: 0;
+}
+.slide-before-full .slide-full-img { filter: saturate(0.5) brightness(0.68); }
+.slide-after-full .slide-full-img { filter: saturate(0.65) brightness(0.65); }
+
+.slide-hdr {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: clamp(14px, 3vw, 22px) clamp(16px, 4vw, 28px) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 30;
+}
+.slide-hdr-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(12px, 2.5vw, 15px);
+  font-weight: 700;
+  color: #fff;
+}
+.slide-hdr-logo em { font-style: italic; font-weight: 300; color: var(--rose-light); }
+.slide-num-badge {
+  font-size: clamp(7px, 1.5vw, 8px);
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 4px 10px;
+  border-radius: 10px;
+}
+.slide-label-overlay {
+  position: absolute; inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.slide-label-bg {
+  background: linear-gradient(to top, rgba(8,8,8,1) 0%, rgba(8,8,8,0.9) 40%, rgba(8,8,8,0.4) 70%, transparent 100%);
+  padding: clamp(35px, 8vw, 50px) clamp(16px, 4vw, 32px) clamp(18px, 4vw, 32px);
+}
+.slide-big-word {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(60px, 15vw, 90px);
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(255,255,255,0.09);
+  letter-spacing: -2px;
+  margin-bottom: -10px;
+}
+.after-word { color: rgba(196,113,122,0.18) !important; }
+.slide-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  font-size: clamp(6px, 1.3vw, 7px);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 16px;
+}
+.after-pill { border-color: rgba(196,113,122,0.3) !important; color: var(--rose-light) !important; }
+.slide-tag-pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.slide-desc {
+  font-size: clamp(11px, 2.5vw, 13px);
+  font-weight: 300;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.7;
+  max-width: 85%;
+}
+.slide-desc strong { color: rgba(255,255,255,0.95); font-weight: 500; }
+
+.after-accent-line {
+  position: absolute; top: 0; right: 0;
+  width: 3px; height: 100%;
+  background: linear-gradient(to bottom, transparent 0%, var(--rose-dark) 30%, var(--rose) 50%, var(--rose-dark) 70%, transparent 100%);
+  opacity: 0.4; z-index: 25;
+}
+.after-glow {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 70% 30%, rgba(196,113,122,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 30% 70%, rgba(139,61,69,0.08) 0%, transparent 45%);
+  z-index: 2; pointer-events: none;
+}
+
+/* ══════════════════════════════════════
+   PROPOSAL 2 — THE SPLIT
+══════════════════════════════════════ */
+
+/* P2 Slide 1 — split */
+.p2-split-photos {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 57%;
+  display: flex;
+  gap: clamp(4px, 1vw, 6px);
+  padding: clamp(10px, 2.5vw, 14px) clamp(10px, 2.5vw, 14px) 0;
+  z-index: 5;
+}
+.p2-split-photo {
+  flex: 1;
+  border-radius: clamp(10px, 3vw, 16px);
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+}
+.p2-split-photo img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: opacity 0.5s;
+}
+.p2-before-photo img { filter: saturate(0.65) brightness(0.9); }
+.p2-photo-label {
+  position: absolute; bottom: 8px; left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(6px, 1.5vw, 7px);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.7);
+  background: rgba(0,0,0,0.22);
+  backdrop-filter: blur(4px);
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.p2-split-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 46%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 clamp(14px, 3.5vw, 22px) clamp(14px, 3.5vw, 22px);
+  z-index: 10;
+}
+.p2-big-mix-title {
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.p2-big-sans {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(8px, 2vw, 11px);
+  font-weight: 300;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: rgba(196,113,122,0.7);
+  display: block;
+  margin-bottom: 2px;
+}
+.p2-title-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.p2-big-serif {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(44px, 11.5vw, 68px);
+  font-weight: 900;
+  color: var(--cream);
+  letter-spacing: -3px;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+.p2-big-script {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(34px, 8.5vw, 52px);
+  font-weight: 600;
+  color: var(--rose);
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.p2-split-sub {
+  font-size: clamp(10px, 2.2vw, 11px);
+  font-weight: 300;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 0.5px;
+  line-height: 1.6;
+  max-width: 85%;
+  margin-bottom: 12px;
+}
+.p2-split-sub strong { font-weight: 500; color: var(--rose-light); }
+.p2-split-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.p2-brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(11px, 2.5vw, 13px);
+  font-weight: 700;
+  color: var(--rose-light);
+}
+.p2-brand-name em { font-style: italic; font-weight: 300; color: var(--rose); }
+.p2-brand-handle {
+  font-size: clamp(6px, 1.5vw, 7px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.2);
+}
+
+/* P2 floral bg */
+.p2-floral {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='60' fill='none' stroke='rgba(196,113,122,0.06)' stroke-width='1'/%3E%3Ccircle cx='100' cy='100' r='40' fill='none' stroke='rgba(196,113,122,0.06)' stroke-width='1'/%3E%3Cellipse cx='100' cy='60' rx='18' ry='30' fill='none' stroke='rgba(196,113,122,0.07)' stroke-width='0.8'/%3E%3Cellipse cx='100' cy='140' rx='18' ry='30' fill='none' stroke='rgba(196,113,122,0.07)' stroke-width='0.8'/%3E%3Cellipse cx='60' cy='100' rx='30' ry='18' fill='none' stroke='rgba(196,113,122,0.07)' stroke-width='0.8'/%3E%3Cellipse cx='140' cy='100' rx='30' ry='18' fill='none' stroke='rgba(196,113,122,0.07)' stroke-width='0.8'/%3E%3C/svg%3E");
+  background-size: 140px;
+  background-position: top right;
+  background-repeat: no-repeat;
+  pointer-events: none; z-index: 2; opacity: 0.7;
+}
+
+/* P2 full slides */
+.p2-full-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(8,8,8,0.98) 0%, rgba(8,8,8,0.85) 28%, rgba(8,8,8,0.3) 55%, transparent 75%);
+  z-index: 5;
+}
+.p2-after-overlay {
+  background: linear-gradient(to top, rgba(8,8,8,0.98) 0%, rgba(8,8,8,0.82) 28%, rgba(8,8,8,0.2) 52%, transparent 72%) !important;
+}
+.p2-full-bottom {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  z-index: 10;
+  padding: 0 clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px);
+}
+.p2-full-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border: 1px solid rgba(196,113,122,0.2);
+  border-radius: 20px;
+  font-size: clamp(6px, 1.3vw, 7px);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(196,113,122,0.55);
+  margin-bottom: 10px;
+}
+.p2-full-pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--rose); }
+.p2-full-big-word {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(65px, 17vw, 100px);
+  font-weight: 700;
+  line-height: 0.85;
+  color: rgba(255,255,255,0.05);
+  letter-spacing: -3px;
+  pointer-events: none;
+  margin-bottom: -6px;
+  display: block;
+}
+.p2-full-desc {
+  font-size: clamp(11px, 2.5vw, 13px);
+  font-weight: 300;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.7;
+  max-width: 85%;
+  margin-bottom: 16px;
+}
+.p2-full-desc strong { font-weight: 600; color: var(--rose-light); }
+.p2-full-brand-row {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.p2-full-brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(11px, 2.5vw, 13px);
+  font-weight: 700;
+  color: var(--rose-light);
+}
+.p2-full-brand-name em { font-style: italic; font-weight: 300; }
+.p2-full-tag {
+  font-size: clamp(6px, 1.5vw, 7px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.22);
+}
+.p2-slide-num-badge {
+  position: absolute; top: 14px; right: 14px;
+  font-size: clamp(7px, 1.5vw, 8px);
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 4px 10px;
+  border-radius: 10px;
+  z-index: 15;
+}
+.p2-before-slide .slide-full-img { filter: saturate(0.6) brightness(0.88); }
+
+/* ── Separator between proposals ── */
+.proposals-sep {
+  height: 1px;
+  background: linear-gradient(to right, transparent 10%, rgba(196,113,122,0.1) 50%, transparent 90%);
+  margin: 0 20px;
+}
+
+/* ── Slide entrance animations ── */
+@keyframes slideInFromRight {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInFromLeft {
+  from { opacity: 0; transform: translateX(-30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-entering-right { animation: slideInFromRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.slide-entering-left { animation: slideInFromLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+/* ── Progress bar ── */
+.progress-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--rose-dark), var(--rose));
+  transition: width 0.55s cubic-bezier(0.77, 0, 0.175, 1);
+  z-index: 60;
+  border-radius: 0 2px 2px 0;
+}
+
+/* ── Momentum / touch feel ── */
+.carousel-track {
+  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.carousel-track.dragging {
+  transition: none;
+}
+
+/* ── Haptic feedback visual ── */
+@keyframes popIn {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.dot.just-activated { animation: popIn 0.3s ease; }
+
+</style>
+</head>
+<body>
+
+<!-- ══ PAGE HEADER ══ -->
+<div class="page-header">
+  <div class="page-eyebrow">Design Presentation</div>
+  <div class="page-title">Dr. Dina <em>Hassanin</em></div>
+  <div class="page-sub">Social Media — Before &amp; After Carousel</div>
+</div>
+
+<div class="proposals">
+
+  <!-- ══ PROPOSAL 1 ══ -->
+  <div class="proposal-block">
+    <div class="proposal-label">
+      <div class="proposal-num">01</div>
+      <div class="proposal-info">
+        <div class="proposal-title">The Polaroid</div>
+        <div class="proposal-desc">Dark &amp; Cinematic — Polaroid Layers</div>
+      </div>
+    </div>
+    <div class="proposal-divider"></div>
+
+    <!-- Switcher -->
+    <div class="switcher" id="p1-switcher">
+      <button class="sw-btn active" onclick="p1Switch('botox', this)">Botox &amp; Fillers</button>
+      <button class="sw-btn" onclick="p1Switch('breast', this)">Breast Surgery</button>
+      <button class="sw-btn" onclick="p1Switch('lipo', this)">Liposuction</button>
+      <button class="sw-btn" onclick="p1Switch('skin', this)">Skin Booster</button>
+    </div>
+
+    <!-- Carousel -->
+    <div class="carousel-container" id="p1-container">
+      <div class="slide-counter">
+        <div class="slide-counter-text"><span id="p1-slideNum">1</span> / 3</div>
+      </div>
+      <div class="carousel-track-outer" id="p1-outer">
+        <div class="carousel-track" id="p1-track">
+
+          <!-- SLIDE 1 — Polaroid -->
+          <div class="slide p1-slide" id="p1-s1">
+            <div class="bg-glow"></div>
+            <div class="plastic-sheen"></div>
+            <div class="noise-overlay"></div>
+            <div class="gc gc-tl"></div><div class="gc gc-tr"></div>
+            <div class="gc gc-bl"></div><div class="gc gc-br"></div>
+
+            <div class="p1-hdr">
+              <div class="p1-logo">Dr. Dina <em>Hassanin</em></div>
+              <div class="p1-hdr-right">
+                <div class="p1-tag" id="p1-hdrTag">Botox &amp; Fillers</div>
+                <div class="p1-handle">@DrDinaHassanin</div>
+              </div>
+            </div>
+
+            <div class="polaroid polaroid-before" id="p1-polBefore">
+              <div class="tape tape-before"></div>
+              <div class="polaroid-photo">
+                <img id="p1-s1BeforeImg" src="" alt="before" />
+              </div>
+              <div class="polaroid-strip">
+                <div class="polaroid-word">Before</div>
+              </div>
+            </div>
+
+            <div class="polaroid polaroid-after" id="p1-polAfter">
+              <div class="tape tape-after"></div>
+              <div class="polaroid-photo">
+                <img id="p1-s1AfterImg" src="" alt="after" />
+              </div>
+              <div class="polaroid-strip">
+                <div class="polaroid-word">After</div>
+              </div>
+            </div>
+
+            <div class="annotation ann-before">
+              <div class="ann-text" id="p1-annBefore"><strong>Fine lines &amp; volume loss</strong><br>visible signs of aging</div>
+              <svg width="55" height="45" viewBox="0 0 55 45" fill="none" style="position:absolute;bottom:-43px;right:8px;">
+                <path d="M46 4 Q18 4 6 38" stroke="rgba(196,113,122,0.45)" stroke-width="1.5" fill="none"/>
+                <path d="M2 34 L7 40 L13 35" stroke="rgba(196,113,122,0.45)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="annotation ann-after">
+              <svg width="65" height="45" viewBox="0 0 65 45" fill="none" style="position:absolute;top:-42px;left:45px;">
+                <path d="M8 6 Q36 6 50 38" stroke="rgba(196,113,122,0.45)" stroke-width="1.5" fill="none"/>
+                <path d="M46 34 L52 40 L57 33" stroke="rgba(196,113,122,0.45)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="ann-text" id="p1-annAfter"><strong>Natural volume restored</strong><br>refreshed, lifted appearance</div>
+            </div>
+
+            <div class="big-text-wrap">
+              <div class="big-text-bg">
+                <div class="big-eyebrow">Real Result</div>
+                <div class="big-title">
+                  <em id="p1-titleEm">Botox &amp;</em>
+                  <span id="p1-titleMain">Fillers</span>
+                </div>
+                <div class="big-stats">
+                  <div class="bs-item">
+                    <div class="bs-num" id="p1-s1n">30 min</div>
+                    <div class="bs-lbl" id="p1-s1l">Session</div>
+                  </div>
+                  <div class="bs-divider"></div>
+                  <div class="bs-item">
+                    <div class="bs-num" id="p1-s2n">Zero</div>
+                    <div class="bs-lbl" id="p1-s2l">Downtime</div>
+                  </div>
+                  <div class="bs-divider"></div>
+                  <div class="bs-item">
+                    <div class="bs-num" id="p1-s3n">100%</div>
+                    <div class="bs-lbl" id="p1-s3l">Natural Look</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="progress-bar" id="p1-prog" style="width:33.33%"></div>
+            <div class="swipe-hint" id="p1-swipeHint">Swipe <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7 H11 M8 4 L11 7 L8 10" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+
+          <!-- SLIDE 2 — Before Full -->
+          <div class="slide p1-slide slide-before-full" id="p1-s2">
+            <div class="noise-overlay"></div>
+            <div class="gc gc-tl"></div><div class="gc gc-tr"></div>
+            <div class="gc gc-bl"></div><div class="gc gc-br"></div>
+            <img class="slide-full-img" id="p1-s2Img" src="" alt="before full" />
+            <div class="slide-hdr">
+              <div class="slide-hdr-logo">Dr. Dina <em>Hassanin</em></div>
+              <div class="slide-num-badge" id="p1-s2Badge">Botox &amp; Fillers</div>
+            </div>
+            <div class="slide-label-overlay">
+              <div class="slide-label-bg">
+                <div class="slide-big-word">Before</div>
+                <div class="slide-tag-pill">The Starting Point</div>
+                <div class="slide-desc" id="p1-s2Desc"><strong>Fine lines &amp; volume loss</strong> — visible signs of aging that affect confidence every day.</div>
+              </div>
+            </div>
+            <div class="progress-bar" style="width:66.66%"></div>
+          </div>
+
+          <!-- SLIDE 3 — After Full -->
+          <div class="slide p1-slide slide-after-full" id="p1-s3">
+            <div class="noise-overlay"></div>
+            <div class="after-accent-line"></div>
+            <div class="after-glow"></div>
+            <div class="gc gc-tl"></div><div class="gc gc-tr"></div>
+            <div class="gc gc-bl"></div><div class="gc gc-br"></div>
+            <img class="slide-full-img" id="p1-s3Img" src="" alt="after full" />
+            <div class="slide-hdr">
+              <div class="slide-hdr-logo">Dr. Dina <em>Hassanin</em></div>
+              <div class="slide-num-badge" id="p1-s3Badge">Botox &amp; Fillers</div>
+            </div>
+            <div class="slide-label-overlay">
+              <div class="slide-label-bg">
+                <div class="slide-big-word after-word">After</div>
+                <div class="slide-tag-pill after-pill">The Transformation</div>
+                <div class="slide-desc" id="p1-s3Desc"><strong>Natural volume restored</strong> — refreshed, lifted appearance with zero downtime.</div>
+              </div>
+            </div>
+            <div class="progress-bar" style="width:100%"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Nav arrows -->
+      <button class="nav-btn nav-prev hidden" id="p1-prev" aria-label="previous">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 2L3 6.5L8 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="nav-btn nav-next" id="p1-next" aria-label="next">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M5 2L10 6.5L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <!-- Dots -->
+      <div class="carousel-dots" id="p1-dots">
+        <div class="dot active" onclick="p1GoTo(0)"></div>
+        <div class="dot" onclick="p1GoTo(1)"></div>
+        <div class="dot" onclick="p1GoTo(2)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="proposals-sep"></div>
+
+  <!-- ══ PROPOSAL 2 ══ -->
+  <div class="proposal-block">
+    <div class="proposal-label">
+      <div class="proposal-num">02</div>
+      <div class="proposal-info">
+        <div class="proposal-title">The Split</div>
+        <div class="proposal-desc">Dark &amp; Editorial — Split Screen B&amp;A</div>
+      </div>
+    </div>
+    <div class="proposal-divider"></div>
+
+    <!-- Switcher -->
+    <div class="switcher" id="p2-switcher">
+      <button class="sw-btn active" onclick="p2Switch('botox', this)">Botox &amp; Fillers</button>
+      <button class="sw-btn" onclick="p2Switch('breast', this)">Breast Surgery</button>
+      <button class="sw-btn" onclick="p2Switch('lipo', this)">Liposuction</button>
+      <button class="sw-btn" onclick="p2Switch('skin', this)">Skin Booster</button>
+    </div>
+
+    <!-- Carousel -->
+    <div class="carousel-container" id="p2-container">
+      <div class="slide-counter">
+        <div class="slide-counter-text"><span id="p2-slideNum">1</span> / 3</div>
+      </div>
+      <div class="carousel-track-outer" id="p2-outer">
+        <div class="carousel-track" id="p2-track">
+
+          <!-- SLIDE 1 — Split -->
+          <div class="slide p2-slide" id="p2-s1">
+            <div class="p2-floral"></div>
+
+            <div class="p2-split-photos">
+              <div class="p2-split-photo p2-before-photo">
+                <img id="p2-s1Before" src="" alt="before"/>
+                <div class="p2-photo-label">Before</div>
+              </div>
+              <div class="p2-split-photo">
+                <img id="p2-s1After" src="" alt="after"/>
+                <div class="p2-photo-label">After</div>
+              </div>
+            </div>
+
+            <div class="p2-split-bottom">
+              <div class="p2-big-mix-title">
+                <span class="p2-big-sans" id="p2-eyebrow">Lip &amp; Face</span>
+                <div class="p2-title-row">
+                  <span class="p2-big-serif" id="p2-titleSerif">Botox</span>
+                  <span class="p2-big-script" id="p2-titleScript">&amp; Fillers</span>
+                </div>
+              </div>
+              <div class="p2-split-sub" id="p2-sub"><strong>Natural volume restored</strong> — refreshed, lifted appearance with zero downtime.</div>
+              <div class="p2-split-brand">
+                <div class="p2-brand-name">Dr. Dina <em>Hassanin</em></div>
+                <div class="p2-brand-handle">@DrDinaHassanin</div>
+              </div>
+            </div>
+
+            <div class="progress-bar" id="p2-prog" style="width:33.33%"></div>
+            <div class="swipe-hint" id="p2-swipeHint">Swipe <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7 H11 M8 4 L11 7 L8 10" stroke="rgba(139,61,69,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+
+          <!-- SLIDE 2 — Before Full -->
+          <div class="slide p2-slide p2-before-slide" id="p2-s2">
+            <img class="slide-full-img" id="p2-s2Img" src="" alt="before"/>
+            <div class="p2-full-overlay"></div>
+            <div class="p2-floral" style="z-index:6"></div>
+            <div class="p2-slide-num-badge" id="p2-s2Badge">Botox &amp; Fillers</div>
+            <div class="p2-full-bottom">
+              <span class="p2-full-big-word">Before</span>
+              <div class="p2-full-pill">The Starting Point</div>
+              <div class="p2-full-desc" id="p2-s2Desc"><strong>Fine lines &amp; volume loss</strong> — visible signs of aging that many of us face every day.</div>
+              <div class="p2-full-brand-row">
+                <div class="p2-full-brand-name">Dr. Dina <em>Hassanin</em></div>
+                <div class="p2-full-tag" id="p2-s2Tag">Botox &amp; Fillers</div>
+              </div>
+            </div>
+            <div class="progress-bar" style="width:66.66%"></div>
+          </div>
+
+          <!-- SLIDE 3 — After Full -->
+          <div class="slide p2-slide" id="p2-s3">
+            <img class="slide-full-img" id="p2-s3Img" src="" alt="after"/>
+            <div class="p2-full-overlay p2-after-overlay"></div>
+            <div class="p2-floral" style="z-index:6"></div>
+            <div class="p2-slide-num-badge" id="p2-s3Badge">Botox &amp; Fillers</div>
+            <div class="p2-full-bottom">
+              <span class="p2-full-big-word" style="color:rgba(255,255,255,0.04)">After</span>
+              <div class="p2-full-pill" style="border-color:rgba(196,113,122,0.35);color:var(--rose-light)">The Transformation</div>
+              <div class="p2-full-desc" id="p2-s3Desc"><strong>Natural volume restored</strong> — a refreshed, lifted look achieved with expert precision.</div>
+              <div class="p2-full-brand-row">
+                <div class="p2-full-brand-name">Dr. Dina <em>Hassanin</em></div>
+                <div class="p2-full-tag" id="p2-s3Tag">Botox &amp; Fillers</div>
+              </div>
+            </div>
+            <div class="progress-bar" style="width:100%"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Nav arrows -->
+      <button class="nav-btn nav-prev hidden" id="p2-prev" aria-label="previous">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 2L3 6.5L8 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="nav-btn nav-next" id="p2-next" aria-label="next">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M5 2L10 6.5L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <!-- Dots -->
+      <div class="carousel-dots" id="p2-dots">
+        <div class="dot active" onclick="p2GoTo(0)"></div>
+        <div class="dot" onclick="p2GoTo(1)"></div>
+        <div class="dot" onclick="p2GoTo(2)"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /proposals -->
+
+<script>
+/* ══════════════════════════════════════════════════════
+   CAROUSEL ENGINE — smooth, touch-native, no CSS scale
+══════════════════════════════════════════════════════ */
+
+function buildCarousel(opts) {
+  var trackEl    = document.getElementById(opts.trackId);
+  var outerEl    = document.getElementById(opts.outerId);
+  var numEl      = document.getElementById(opts.numId);
+  var prevBtn    = document.getElementById(opts.prevId);
+  var nextBtn    = document.getElementById(opts.nextId);
+  var dotsEl     = document.getElementById(opts.dotsId);
+  var totalSlides = opts.total;
+  var current    = 0;
+  var slideW     = 0;
+
+  // touch state
+  var touchStartX = 0;
+  var touchStartY = 0;
+  var touchCurX   = 0;
+  var isDragging  = false;
+  var isScrolling = false;
+  var THRESHOLD   = 40;
+
+  function getSlideW() {
+    return outerEl.offsetWidth;
+  }
+
+  function update(idx, animate) {
+    current = Math.max(0, Math.min(idx, totalSlides - 1));
+    slideW  = getSlideW();
+
+    if (animate === false) {
+      trackEl.classList.add('dragging');
+    } else {
+      trackEl.classList.remove('dragging');
+    }
+    trackEl.style.transform = 'translateX(-' + (current * slideW) + 'px)';
+
+    // num counter
+    if (numEl) numEl.textContent = current + 1;
+
+    // dots
+    var dots = dotsEl.querySelectorAll('.dot');
+    dots.forEach(function(d, i) {
+      var wasActive = d.classList.contains('active');
+      d.classList.toggle('active', i === current);
+      if (!wasActive && i === current) {
+        d.classList.add('just-activated');
+        setTimeout(function() { d.classList.remove('just-activated'); }, 400);
+      }
+    });
+
+    // arrows
+    if (prevBtn) prevBtn.classList.toggle('hidden', current === 0);
+    if (nextBtn) nextBtn.classList.toggle('hidden', current === totalSlides - 1);
+
+    // swipe hint
+    if (current > 0 && opts.swipeHintId) {
+      var hint = document.getElementById(opts.swipeHintId);
+      if (hint) hint.style.opacity = '0';
+    }
+  }
+
+  function goTo(idx) { update(idx); }
+  function goDir(dir) { goTo(current + dir); }
+
+  // Touch handlers
+  outerEl.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchCurX   = touchStartX;
+    isDragging  = false;
+    isScrolling = false;
+  }, { passive: true });
+
+  outerEl.addEventListener('touchmove', function(e) {
+    if (isScrolling) return;
+    var dx = e.touches[0].clientX - touchStartX;
+    var dy = e.touches[0].clientY - touchStartY;
+    if (!isDragging && Math.abs(dy) > Math.abs(dx) + 5) {
+      isScrolling = true;
+      return;
+    }
+    isDragging = true;
+    touchCurX  = e.touches[0].clientX;
+    // Live drag feedback
+    slideW = getSlideW();
+    var offset = -(current * slideW) + (touchCurX - touchStartX);
+    trackEl.classList.add('dragging');
+    trackEl.style.transform = 'translateX(' + offset + 'px)';
+    if (Math.abs(dx) > 8) e.preventDefault();
+  }, { passive: false });
+
+  outerEl.addEventListener('touchend', function(e) {
+    if (isScrolling || !isDragging) return;
+    var dx = touchCurX - touchStartX;
+    trackEl.classList.remove('dragging');
+    if (Math.abs(dx) > THRESHOLD) {
+      goDir(dx < 0 ? 1 : -1);
+    } else {
+      update(current); // snap back
+    }
+    isDragging  = false;
+    isScrolling = false;
+  }, { passive: true });
+
+  // Keyboard (accessibility)
+  outerEl.setAttribute('tabindex', '0');
+  outerEl.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') goDir(-1);
+    if (e.key === 'ArrowRight') goDir(1);
+  });
+
+  // Resize
+  window.addEventListener('resize', function() {
+    slideW = getSlideW();
+    update(current, false);
+    // re-enable transition after instant snap
+    setTimeout(function() { trackEl.classList.remove('dragging'); }, 50);
+  });
+
+  // Expose
+  opts.goTo = goTo;
+  opts.goDir = goDir;
+
+  // Bind buttons
+  if (prevBtn) prevBtn.onclick = function() { goDir(-1); };
+  if (nextBtn) nextBtn.onclick = function() { goDir(1); };
+
+  // Init
+  update(0);
+  return { goTo: goTo, goDir: goDir };
+}
+
+/* ── DATA ── */
+var p1Data = {
+  botox:  { tag:'Botox & Fillers',  annB:'<strong>Fine lines &amp; volume loss</strong><br>visible signs of aging', annA:'<strong>Natural volume restored</strong><br>refreshed, lifted appearance', s2Desc:'<strong>Fine lines &amp; volume loss</strong> — visible signs of aging that affect confidence every day.', s3Desc:'<strong>Natural volume restored</strong> — refreshed, lifted appearance with zero downtime.', titleEm:'Botox &amp;', titleMain:'Fillers', s1n:'30 min', s1l:'Session', s2n:'Zero', s2l:'Downtime', s3n:'100%', s3l:'Natural Look' },
+  breast: { tag:'Breast Surgery', annB:'<strong>Asymmetry &amp; loss of shape</strong><br>affecting confidence daily', annA:'<strong>Balanced, natural shape</strong><br>restored confidence &amp; silhouette', s2Desc:'<strong>Asymmetry &amp; loss of shape</strong> — daily challenges that affect how you feel in your body.', s3Desc:'<strong>Balanced, natural shape</strong> — restored confidence and a beautiful silhouette.', titleEm:'Breast', titleMain:'Surgery', s1n:'2–3 hrs', s1l:'Procedure', s2n:'48 hrs', s2l:'Recovery', s3n:'500+', s3l:'Cases Done' },
+  lipo:   { tag:'Lipo &amp; Sculpting', annB:'<strong>Stubborn fat deposits</strong><br>resistant to diet &amp; exercise', annA:'<strong>Sculpted, defined contours</strong><br>permanent fat removal', s2Desc:'<strong>Stubborn fat deposits</strong> — areas resistant to diet and exercise that affect body confidence.', s3Desc:'<strong>Sculpted, defined contours</strong> — permanent fat removal with precision sculpting.', titleEm:'Lipo &amp;', titleMain:'Sculpting', s1n:'1 Session', s1l:'Only', s2n:'∞', s2l:'Permanent', s3n:'100%', s3l:'Precision' },
+  skin:   { tag:'Skin Booster', annB:'<strong>Dull, dehydrated skin</strong><br>uneven texture &amp; tired look', annA:'<strong>Glowing, hydrated skin</strong><br>visibly smoother &amp; luminous', s2Desc:'<strong>Dull, dehydrated skin</strong> — uneven texture and a tired look that no makeup can fully hide.', s3Desc:'<strong>Glowing, hydrated skin</strong> — visibly smoother, luminous and deeply nourished.', titleEm:'Skin', titleMain:'Booster', s1n:'20 min', s1l:'Session', s2n:'Instant', s2l:'Glow', s3n:'3–6 mo', s3l:'Lasting' }
+};
+
+var p2Data = {
+  botox:  { tag:'Botox &amp; Fillers', eyebrow:'Lip &amp; Face', serif:'Botox', script:'&amp; Fillers', sub:'<strong>Natural volume restored</strong> — refreshed, lifted appearance with zero downtime.', s2Desc:'<strong>Fine lines &amp; volume loss</strong> — visible signs of aging that many of us face every day.', s3Desc:'<strong>Natural volume restored</strong> — a refreshed, lifted look achieved with expert precision.' },
+  breast: { tag:'Breast Surgery', eyebrow:'Body Confidence', serif:'Breast', script:'Surgery', sub:'<strong>Balanced, natural shape</strong> — restored confidence and a beautiful silhouette.', s2Desc:'<strong>Asymmetry &amp; loss of shape</strong> — daily challenges that affect how you feel in your body.', s3Desc:'<strong>Balanced, natural shape</strong> — restored confidence and a beautiful silhouette.' },
+  lipo:   { tag:'Liposuction', eyebrow:'Body Sculpting', serif:'Lipo', script:'&amp; Sculpting', sub:'<strong>Sculpted, defined contours</strong> — permanent fat removal with precision.', s2Desc:'<strong>Stubborn fat deposits</strong> — areas resistant to diet and exercise that affect body confidence.', s3Desc:'<strong>Sculpted, defined contours</strong> — permanent fat removal with expert precision.' },
+  skin:   { tag:'Skin Booster', eyebrow:'Skin Rejuvenation', serif:'Skin', script:'Booster', sub:'<strong>Glowing, hydrated skin</strong> — visibly smoother and luminous in just one session.', s2Desc:'<strong>Dull, dehydrated skin</strong> — uneven texture and a tired look that holds you back.', s3Desc:'<strong>Glowing, hydrated skin</strong> — visibly smoother, luminous and deeply nourished.' }
+};
+
+/* ── CAROUSEL INSTANCES ── */
+var p1 = buildCarousel({
+  trackId: 'p1-track', outerId: 'p1-outer', numId: 'p1-slideNum',
+  prevId: 'p1-prev', nextId: 'p1-next', dotsId: 'p1-dots',
+  swipeHintId: 'p1-swipeHint', total: 3
+});
+
+var p2 = buildCarousel({
+  trackId: 'p2-track', outerId: 'p2-outer', numId: 'p2-slideNum',
+  prevId: 'p2-prev', nextId: 'p2-next', dotsId: 'p2-dots',
+  swipeHintId: 'p2-swipeHint', total: 3
+});
+
+/* Expose for dot onclick */
+function p1GoTo(i) { p1.goTo(i); }
+function p2GoTo(i) { p2.goTo(i); }
+
+/* ── VARIANT SWITCHERS ── */
+function p1Switch(key, btn) {
+  var v = p1Data[key];
+
+  // Animate out / in images
+  var imgs = ['p1-s1BeforeImg','p1-s1AfterImg','p1-s2Img','p1-s3Img'];
+  imgs.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.style.opacity = '0'; el.style.transform = 'scale(0.97)'; }
+  });
+  setTimeout(function() {
+    imgs.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.src = '';
+        el.style.transition = 'opacity 0.5s, transform 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+        el.style.opacity = '1';
+        el.style.transform = 'scale(1)';
+      }
+    });
+  }, 220);
+
+  document.getElementById('p1-hdrTag').textContent     = v.tag;
+  document.getElementById('p1-annBefore').innerHTML     = v.annB;
+  document.getElementById('p1-annAfter').innerHTML      = v.annA;
+  document.getElementById('p1-titleEm').innerHTML       = v.titleEm;
+  document.getElementById('p1-titleMain').textContent   = v.titleMain;
+  document.getElementById('p1-s1n').textContent         = v.s1n;
+  document.getElementById('p1-s1l').textContent         = v.s1l;
+  document.getElementById('p1-s2n').textContent         = v.s2n;
+  document.getElementById('p1-s2l').textContent         = v.s2l;
+  document.getElementById('p1-s3n').textContent         = v.s3n;
+  document.getElementById('p1-s3l').textContent         = v.s3l;
+  document.getElementById('p1-s2Desc').innerHTML        = v.s2Desc;
+  document.getElementById('p1-s3Desc').innerHTML        = v.s3Desc;
+  document.getElementById('p1-s2Badge').textContent     = v.tag;
+  document.getElementById('p1-s3Badge').textContent     = v.tag;
+
+  // Polaroid wiggle feedback
+  ['p1-polBefore','p1-polAfter'].forEach(function(id, i) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.style.transition = 'transform 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+    el.style.transform = i===0 ? 'rotate(-4deg) scale(0.96)' : 'rotate(3.5deg) scale(0.96)';
+    setTimeout(function() {
+      el.style.transform = i===0 ? 'rotate(-4deg) scale(1)' : 'rotate(3.5deg) scale(1)';
+    }, 200);
+  });
+
+  p1.goTo(0);
+  document.querySelectorAll('#p1-switcher .sw-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+}
+
+function p2Switch(key, btn) {
+  var v = p2Data[key];
+
+  var imgs = ['p2-s1Before','p2-s1After','p2-s2Img','p2-s3Img'];
+  imgs.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.style.opacity = '0'; el.style.transform = 'scale(0.97)'; }
+  });
+  setTimeout(function() {
+    imgs.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.src = '';
+        el.style.transition = 'opacity 0.5s, transform 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+        el.style.opacity = '1';
+        el.style.transform = 'scale(1)';
+      }
+    });
+  }, 220);
+
+  document.getElementById('p2-eyebrow').innerHTML      = v.eyebrow;
+  document.getElementById('p2-titleSerif').textContent = v.serif;
+  document.getElementById('p2-titleScript').innerHTML  = v.script;
+  document.getElementById('p2-sub').innerHTML          = v.sub;
+  document.getElementById('p2-s2Desc').innerHTML       = v.s2Desc;
+  document.getElementById('p2-s3Desc').innerHTML       = v.s3Desc;
+  ['p2-s2Badge','p2-s3Badge','p2-s2Tag','p2-s3Tag'].forEach(function(id) {
+    document.getElementById(id).innerHTML = v.tag;
+  });
+
+  p2.goTo(0);
+  document.querySelectorAll('#p2-switcher .sw-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+}
+
+</script>
+</body>
+</html>
